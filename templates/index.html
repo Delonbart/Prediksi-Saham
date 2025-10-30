@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prediksi Saham Hybrid ARIMA + LSTM</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
+
+      * {
+        font-family: "Inter", sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+
+      .gradient-text {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .file-upload-wrapper {
+        position: relative;
+        overflow: hidden;
+        display: inline-block;
+        width: 100%;
+      }
+
+      .file-upload-wrapper input[type="file"] {
+        position: absolute;
+        left: -9999px;
+      }
+
+      .file-upload-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        border: 2px dashed #cbd5e0;
+        border-radius: 0.75rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: #f7fafc;
+      }
+
+      .file-upload-label:hover {
+        border-color: #667eea;
+        background: #edf2f7;
+      }
+
+      .file-upload-label.active {
+        border-color: #667eea;
+        background: #e9ecfe;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+      }
+
+      .feature-card {
+        transition: all 0.3s ease;
+      }
+
+      .feature-card:hover {
+        transform: translateY(-5px);
+      }
+
+      .icon-wrapper {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .float-animation {
+        animation: float 3s ease-in-out infinite;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="min-h-screen flex items-center justify-center p-4">
+      <div class="w-full max-w-6xl">
+        <!-- Header Section -->
+        <div class="text-center mb-8 float-animation">
+          <h1 class="text-5xl font-bold text-white mb-3">📈 Prediksi Saham</h1>
+          <p class="text-xl text-white opacity-90">
+            Powered by Hybrid ARIMA + LSTM Neural Network
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6 mb-8">
+          <!-- Main Upload Card -->
+          <div class="md:col-span-2 glass-card rounded-2xl shadow-2xl p-8">
+            <div class="mb-6">
+              <h2 class="text-2xl font-bold gradient-text mb-2">
+                Upload Data Saham
+              </h2>
+              <p class="text-gray-600">
+                Unggah file data historis saham untuk analisis prediksi
+              </p>
+            </div>
+
+            <form
+              action="/"
+              method="POST"
+              enctype="multipart/form-data"
+              id="uploadForm"
+            >
+              <div class="file-upload-wrapper mb-6">
+                <input
+                  type="file"
+                  name="file"
+                  id="fileInput"
+                  accept=".csv,.xls,.xlsx"
+                  required
+                />
+                <label for="fileInput" class="file-upload-label" id="fileLabel">
+                  <div class="text-center">
+                    <svg
+                      class="mx-auto h-12 w-12 text-gray-400 mb-3"
+                      stroke="currentColor"
+                      fill="none"
+                      viewBox="0 0 48 48"
+                    >
+                      <path
+                        d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    <p class="text-gray-700 font-medium mb-1">
+                      <span class="text-purple-600 font-semibold"
+                        >Klik untuk upload</span
+                      >
+                      atau drag & drop
+                    </p>
+                    <p class="text-sm text-gray-500">
+                      CSV, XLS, atau XLSX (max. 10MB)
+                    </p>
+                    <p class="text-xs text-gray-400 mt-2" id="fileName"></p>
+                  </div>
+                </label>
+              </div>
+
+              <div class="mb-4">
+                <label
+                  for="epoch"
+                  class="block text-gray-700 font-semibold mb-2"
+                  >Jumlah Epoch LSTM</label
+                >
+                <input
+                  type="number"
+                  name="epoch"
+                  id="epoch"
+                  min="1"
+                  max="500"
+                  value="100"
+                  class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                class="btn-primary w-full text-white font-semibold py-4 px-6 rounded-xl text-lg"
+              >
+                🚀 Jalankan Prediksi
+              </button>
+            </form>
+
+            <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <p class="text-sm text-blue-800">
+                <span class="font-semibold">💡 Format Data:</span> Pastikan file
+                berisi kolom:
+                <span class="font-mono text-xs bg-white px-2 py-1 rounded"
+                  >Date, Open, High, Low, Close, Adj Close, Volume</span
+                >
+              </p>
+            </div>
+
+            <div
+              class="mt-4 p-4 bg-purple-50 rounded-lg border border-purple-200"
+            >
+              <p class="text-sm text-purple-800 font-semibold mb-2">
+                Rekomendasi Epoch LSTM untuk Saham:
+              </p>
+              <ul class="text-sm text-purple-900 list-disc pl-5">
+                <li>data saham BBCA: <span class="font-bold">80-120</span></li>
+                <li>data saham BBNI: <span class="font-bold">100-150</span></li>
+                <li>data saham BBRI: <span class="font-bold">80-120</span></li>
+                <li>data saham BBTN: <span class="font-bold">80-120</span></li>
+                <li>data saham BMRI: <span class="font-bold">100-150</span></li>
+                <li>data saham EXCL: <span class="font-bold">80-120</span></li>
+                <li>data saham ISAT: <span class="font-bold">80-120</span></li>
+                <li>data saham TLKM: <span class="font-bold">100-150</span></li>
+              </ul>
+              <p class="text-xs text-purple-700 mt-2">
+                * Rekomendasi dapat disesuaikan dengan kualitas data dan
+                kebutuhan analisis.
+              </p>
+            </div>
+          </div>
+
+          <!-- Info Cards -->
+          <div class="space-y-6">
+            <div class="glass-card rounded-2xl shadow-xl p-6 feature-card">
+              <div class="icon-wrapper">
+                <span class="text-2xl">🤖</span>
+              </div>
+              <h3 class="text-lg font-bold text-gray-800 mb-2">Hybrid Model</h3>
+              <p class="text-sm text-gray-600">
+                Kombinasi ARIMA untuk trend analysis dan LSTM untuk pattern
+                recognition
+              </p>
+            </div>
+
+            <div class="glass-card rounded-2xl shadow-xl p-6 feature-card">
+              <div class="icon-wrapper">
+                <span class="text-2xl">📊</span>
+              </div>
+              <h3 class="text-lg font-bold text-gray-800 mb-2">
+                Akurasi Tinggi
+              </h3>
+              <p class="text-sm text-gray-600">
+                Deep learning neural network untuk prediksi yang lebih akurat
+              </p>
+            </div>
+
+            <div class="glass-card rounded-2xl shadow-xl p-6 feature-card">
+              <div class="icon-wrapper">
+                <span class="text-2xl">⚡</span>
+              </div>
+              <h3 class="text-lg font-bold text-gray-800 mb-2">Proses Cepat</h3>
+              <p class="text-sm text-gray-600">
+                Analisis data dan prediksi dalam hitungan detik
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center text-white opacity-75 text-sm">
+          <p>© 2025 Stock Prediction. Powered by Advanced Machine Learning</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const fileInput = document.getElementById("fileInput");
+      const fileLabel = document.getElementById("fileLabel");
+      const fileName = document.getElementById("fileName");
+
+      fileInput.addEventListener("change", function (e) {
+        if (e.target.files.length > 0) {
+          const file = e.target.files[0];
+          fileName.textContent = "✓ " + file.name;
+          fileLabel.classList.add("active");
+        }
+      });
+
+      // Drag and drop functionality
+      fileLabel.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        fileLabel.classList.add("active");
+      });
+
+      fileLabel.addEventListener("dragleave", function (e) {
+        e.preventDefault();
+        if (!fileInput.files.length) {
+          fileLabel.classList.remove("active");
+        }
+      });
+
+      fileLabel.addEventListener("drop", function (e) {
+        e.preventDefault();
+        if (e.dataTransfer.files.length) {
+          fileInput.files = e.dataTransfer.files;
+          fileName.textContent = "✓ " + e.dataTransfer.files[0].name;
+          fileLabel.classList.add("active");
+        }
+      });
+    </script>
+  </body>
+</html>
