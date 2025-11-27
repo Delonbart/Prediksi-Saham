@@ -3,32 +3,42 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Hasil Prediksi Saham</title>
+    <title>Hasil Prediksi Saham - StockPredict </title>
     <link
       href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
       rel="stylesheet"
     />
     <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
     <style>
-      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap");
 
       * {
         font-family: "Inter", sans-serif;
       }
 
       body {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: #f8f9fa;
         min-height: 100vh;
       }
 
-      .glass-card {
+      .navbar {
         background: rgba(255, 255, 255, 0.95);
         backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .glass-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        transition: all 0.3s ease;
+      }
+
+      .glass-card:hover {
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
       }
 
       .gradient-text {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
@@ -38,91 +48,121 @@
         transition: all 0.3s ease;
         position: relative;
         overflow: hidden;
-      }
-
-      .stat-card::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 4px;
-        height: 100%;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-left: 4px solid;
       }
 
       .stat-card:hover {
         transform: translateY(-5px);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
       }
 
-      .btn-back {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      .stat-card-mae {
+        border-left-color: #ef4444;
+      }
+
+      .stat-card-mape {
+        border-left-color: #3b82f6;
+      }
+
+      .stat-card-r2 {
+        border-left-color: #10b981;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
         transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
       }
 
-      .btn-back:hover {
+      .btn-primary:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
       }
 
       .btn-secondary {
         background: white;
-        color: #667eea;
-        border: 2px solid #667eea;
+        color: #3b82f6;
+        border: 2px solid #3b82f6;
         transition: all 0.3s ease;
       }
 
       .btn-secondary:hover {
-        background: #667eea;
+        background: #3b82f6;
         color: white;
         transform: translateY(-2px);
       }
 
       .metric-value {
-        font-size: 2rem;
+        font-size: 2.5rem;
         font-weight: 800;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
+        color: #1f2937;
       }
 
       .metric-label {
         font-size: 0.875rem;
-        color: #718096;
+        color: #6b7280;
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.05em;
+        margin-top: 0.5rem;
+      }
+
+      .metric-description {
+        font-size: 0.75rem;
+        color: #9ca3af;
+        margin-top: 0.25rem;
       }
 
       .icon-wrapper {
-        width: 56px;
-        height: 56px;
-        border-radius: 14px;
+        width: 64px;
+        height: 64px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.75rem;
+        font-size: 2rem;
+        margin-bottom: 1rem;
       }
 
       .icon-mae {
-        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        background: #fef2f2;
+        color: #ef4444;
       }
 
       .icon-mape {
-        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        background: #eff6ff;
+        color: #3b82f6;
       }
 
       .icon-r2 {
-        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        background: #f0fdf4;
+        color: #10b981;
       }
 
       .graph-container {
         background: white;
         border-radius: 1rem;
         padding: 1.5rem;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e5e7eb;
+        margin-bottom: 2rem;
+      }
+
+      .graph-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f3f4f6;
+      }
+
+      .period-badge {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        color: white;
+        padding: 0.5rem 1.25rem;
+        border-radius: 2rem;
+        font-weight: 600;
+        font-size: 0.875rem;
       }
 
       @keyframes fadeInUp {
@@ -140,182 +180,122 @@
         animation: fadeInUp 0.6s ease-out;
       }
 
-      .badge-success {
-        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-        padding: 0.5rem 1rem;
-        border-radius: 2rem;
-        font-weight: 600;
-        display: inline-block;
-        margin-bottom: 1rem;
+      .section-divider {
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #e5e7eb, transparent);
+        margin: 3rem 0;
       }
     </style>
   </head>
   <body>
-    <div class="min-h-screen py-8 px-4">
+    <!-- Navbar -->
+    <nav class="navbar fixed w-full top-0 z-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex items-center">
+            <span class="text-2xl font-bold text-gray-900"
+              >StockPredict</span
+            >
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="pt-24 pb-16 px-4">
       <div class="max-w-7xl mx-auto">
-        <!-- Header -->
-        <div class="text-center mb-8 fade-in-up">
-          <span class="badge-success text-white text-sm">
-            ✓ Prediksi Berhasil
-          </span>
-          <h1 class="text-4xl md:text-5xl font-bold text-white mb-3">
-            📊 Hasil Analisis Prediksi
+        <!-- Header Section -->
+        <div class="text-center mb-12 fade-in-up">
+          <div
+            class="inline-block bg-green-100 text-green-800 px-4 py-2 rounded-full font-semibold text-sm mb-4"
+          >
+            ✓ Analisis Selesai
+          </div>
+          <h1 class="text-4xl md:text-5xl font-black text-gray-900 mb-4">
+            Hasil Prediksi Harga Saham
           </h1>
-          <p class="text-xl text-white opacity-90">
-            Hybrid ARIMA + LSTM Neural Network
+          <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+            Berikut adalah hasil analisis prediksi menggunakan metode Hybrid
+            ARIMA-LSTM untuk berbagai periode waktu
           </p>
         </div>
 
-        <!-- Statistics Cards -->
+
+        <!-- Graph Section: 20 Days -->
         <div
-          class="grid md:grid-cols-3 gap-6 mb-8 fade-in-up"
+          class="glass-card rounded-2xl p-8 mb-8 fade-in-up"
           style="animation-delay: 0.2s"
         >
-          <!-- MAE Card -->
-          <div class="glass-card rounded-2xl shadow-2xl p-6 stat-card">
-            <div class="flex items-start justify-between mb-4">
-              <div class="icon-wrapper icon-mae">
-                <span>📉</span>
-              </div>
-            </div>
-            <div class="metric-label mb-2">Mean Absolute Error</div>
-            <div class="metric-value">{{ stats.mae }}</div>
-            <div class="mt-3 text-sm text-gray-600">
-              Rata-rata kesalahan absolut prediksi
-            </div>
-          </div>
-
-          <!-- MAPE Card -->
-          <div class="glass-card rounded-2xl shadow-2xl p-6 stat-card">
-            <div class="flex items-start justify-between mb-4">
-              <div class="icon-wrapper icon-mape">
-                <span>📊</span>
-              </div>
-            </div>
-            <div class="metric-label mb-2">Mean Absolute Percentage Error</div>
-            <div class="metric-value">{{ stats.mape }}</div>
-            <div class="mt-3 text-sm text-gray-600">
-              Persentase kesalahan prediksi
-            </div>
-          </div>
-
-          <!-- R² Score Card -->
-          <div class="glass-card rounded-2xl shadow-2xl p-6 stat-card">
-            <div class="flex items-start justify-between mb-4">
-              <div class="icon-wrapper icon-r2">
-                <span>🎯</span>
-              </div>
-            </div>
-            <div class="metric-label mb-2">R² Score</div>
-            <div class="metric-value">{{ stats.r2 }}</div>
-            <div class="mt-3 text-sm text-gray-600">
-              Tingkat akurasi model prediksi
-            </div>
-          </div>
-        </div>
-
-        <!-- Model Performance Insight -->
-        <div
-          class="glass-card rounded-2xl shadow-2xl p-6 mb-8 fade-in-up"
-          style="animation-delay: 0.3s"
-        >
-          <div class="flex items-start gap-4">
-            <div class="text-4xl">💡</div>
-            <div class="flex-1">
-              <h3 class="text-xl font-bold text-gray-800 mb-2">
-                Interpretasi Hasil
-              </h3>
-              <div class="grid md:grid-cols-3 gap-4 text-sm">
-                <div class="bg-red-50 p-4 rounded-lg border border-red-200">
-                  <div class="font-semibold text-red-800 mb-1">MAE</div>
-                  <div class="text-gray-700">
-                    Semakin rendah nilai MAE, semakin baik akurasi prediksi
-                    dalam satuan harga.<br />
-                    <span class="font-bold text-lg"
-                      >Nilai: {{ stats.mae }}</span
-                    >
-                  </div>
-                </div>
-                <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                  <div class="font-semibold text-blue-800 mb-1">MAPE</div>
-                  <div class="text-gray-700">
-                    Nilai &lt;10% = excellent, 10-20% = good, 20-50% =
-                    reasonable, &gt;50% = poor.<br />
-                    <span class="font-bold text-lg"
-                      >Nilai: {{ stats.mape }}</span
-                    >
-                  </div>
-                </div>
-                <div class="bg-green-50 p-4 rounded-lg border border-green-200">
-                  <div class="font-semibold text-green-800 mb-1">R² Score</div>
-                  <div class="text-gray-700">
-                    Nilai mendekati 1.0 menunjukkan model sangat baik dalam
-                    menjelaskan variasi data.<br />
-                    <span class="font-bold text-lg">Nilai: {{ stats.r2 }}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Graph Cards: 3 Grafik Prediksi -->
-        <div
-          class="glass-card rounded-2xl shadow-2xl p-8 mb-8 fade-in-up"
-          style="animation-delay: 0.4s"
-        >
-          <div class="flex items-center justify-between mb-6">
+          <div class="graph-header">
             <div>
-              <h2 class="text-2xl font-bold gradient-text mb-1">
-                Grafik Prediksi 1 Bulan (20 Hari)
+              <h2 class="text-3xl font-bold text-gray-900 mb-2">
+                Prediksi 1 Bulan
               </h2>
               <p class="text-gray-600">
-                Visualisasi prediksi harga saham untuk 1 bulan ke depan
+                Proyeksi harga saham untuk 20 hari perdagangan ke depan
               </p>
             </div>
-            <div class="text-4xl">📈</div>
+            <div class="period-badge">20 Hari</div>
           </div>
-          <div class="graph-container mb-8">
+          <div class="graph-container">
             <div id="graph-20">{{ graph_20_html | safe }}</div>
           </div>
-          <div class="flex items-center justify-between mb-6">
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- Graph Section: 40 Days -->
+        <div
+          class="glass-card rounded-2xl p-8 mb-8 fade-in-up"
+          style="animation-delay: 0.3s"
+        >
+          <div class="graph-header">
             <div>
-              <h2 class="text-2xl font-bold gradient-text mb-1">
-                Grafik Prediksi 2 Bulan (40 Hari)
+              <h2 class="text-3xl font-bold text-gray-900 mb-2">
+                Prediksi 2 Bulan
               </h2>
               <p class="text-gray-600">
-                Visualisasi prediksi harga saham untuk 2 bulan ke depan
+                Proyeksi harga saham untuk 40 hari perdagangan ke depan
               </p>
             </div>
-            <div class="text-4xl">📈</div>
+            <div class="period-badge">40 Hari</div>
           </div>
-          <div class="graph-container mb-8">
+          <div class="graph-container">
             <div id="graph-40">{{ graph_40_html | safe }}</div>
           </div>
-          <div class="flex items-center justify-between mb-6">
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- Graph Section: 60 Days -->
+        <div
+          class="glass-card rounded-2xl p-8 mb-12 fade-in-up"
+          style="animation-delay: 0.4s"
+        >
+          <div class="graph-header">
             <div>
-              <h2 class="text-2xl font-bold gradient-text mb-1">
-                Grafik Prediksi 3 Bulan (60 Hari)
+              <h2 class="text-3xl font-bold text-gray-900 mb-2">
+                Prediksi 3 Bulan
               </h2>
               <p class="text-gray-600">
-                Visualisasi prediksi harga saham untuk 3 bulan ke depan
+                Proyeksi harga saham untuk 60 hari perdagangan ke depan
               </p>
             </div>
-            <div class="text-4xl">📈</div>
+            <div class="period-badge">60 Hari</div>
           </div>
           <div class="graph-container">
             <div id="graph-60">{{ graph_60_html | safe }}</div>
           </div>
         </div>
+        </div>
 
         <!-- Action Buttons -->
         <div
           class="flex flex-col sm:flex-row gap-4 justify-center items-center fade-in-up"
-          style="animation-delay: 0.5s"
+          style="animation-delay: 0.6s"
         >
           <a
             href="/"
-            class="btn-back text-white font-semibold py-3 px-8 rounded-xl inline-flex items-center gap-2"
+            class="btn-primary text-white font-semibold py-4 px-10 rounded-full inline-flex items-center gap-2"
           >
             <svg
               class="w-5 h-5"
@@ -330,39 +310,23 @@
                 d="M10 19l-7-7m0 0l7-7m-7 7h18"
               />
             </svg>
-            Prediksi Baru
+            Analisis Data Baru
           </a>
-
-          <button
-            onclick="window.print()"
-            class="btn-secondary font-semibold py-3 px-8 rounded-xl inline-flex items-center gap-2"
-          >
-            <svg
-              class="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
-              />
-            </svg>
-            Download Laporan
-          </button>
-        </div>
-
-        <!-- Footer -->
-        <div class="text-center text-white opacity-75 text-sm mt-12">
-          <p>© 2025 Stock Prediction. Powered by Advanced Machine Learning</p>
         </div>
       </div>
     </div>
 
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12 mt-16">
+      <div class="max-w-7xl mx-auto px-4 text-center">
+        <div class="text-3xl font-bold mb-4">StockPredict</div>
+        <p class="text-gray-400 mb-6">
+          Sistem Prediksi Harga Saham dengan Teknologi Hybrid ARIMA-LSTM
+        </p>
+      </div>
+    </footer>
+
     <script>
-      // Optional: Add smooth scroll animation
       document.addEventListener("DOMContentLoaded", function () {
         const elements = document.querySelectorAll(".fade-in-up");
         elements.forEach((el, index) => {
