@@ -1,1 +1,7 @@
 /uploads
+venv/
+venv310/
+__pycache__/
+*.pyd
+*.dll
+*.lib
